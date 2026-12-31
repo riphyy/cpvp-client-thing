@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "dev.crystalfps.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityDispatcherMixin",
+    "BossHealthOverlayMixin",
+    "ClientLevelMixin",
+    "DebugRendererMixin",
+    "EndCrystalRendererMixin",
+    "EntityDispatcherMixin",
+    "GameModeMixin",
+    "GuiMixin",
+    "ItemStackMixin",
+    "KeyboardMixin",
+    "LevelRendererMixin",
+    "MinecraftMixin",
+    "ParticleEngineMixin",
+    "RespawnAnchorMixin",
+    "ScreenEffectMixin",
+    "SpriteContentsMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

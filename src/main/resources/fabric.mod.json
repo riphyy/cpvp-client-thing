@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "crystalfps",
+  "version": "1.0.0",
+  "name": "CrystalFPS",
+  "description": "Client-side performance and visual clarity modules for Crystal PvP.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.crystalfps.CrystalFps"] },
+  "mixins": ["crystalfps.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}
