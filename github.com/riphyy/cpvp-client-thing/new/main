@@ -1,0 +1,59 @@
+name: Dump game API
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/dump.yml']
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Dump signatures
+        run: |
+          mkdir dump && cd dump
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  gradlePluginPortal()
+              }
+          }
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
+          dependencies {
+              minecraft 'com.mojang:minecraft:1.21.11'
+              mappings loom.officialMojangMappings()
+              modImplementation 'net.fabricmc:fabric-loader:0.18.1'
+          }
+          tasks.register('cp') {
+              doLast { sourceSets.main.compileClasspath.each { println 'JAR=' + it } }
+          }
+          EOF
+          gradle -q cp | sed -n 's/^JAR=//p' > jars.txt
+          CP=$(paste -sd: jars.txt)
+          for j in $(grep -i minecraft jars.txt); do unzip -Z1 "$j"; done | grep '\.class$' | sort -u > classes.txt
+          names="Minecraft KeyboardHandler KeyEvent CharacterEvent MouseButtonEvent Screen GuiGraphics Window InputConstants
+          MultiPlayerGameMode ClientLevel LevelRenderer DebugRenderer EndCrystalRenderer EndCrystalRenderState EndCrystalModel
+          EntityRenderDispatcher EntityRenderer SubmitNodeCollector OrderedSubmitNodeCollector CameraRenderState EntityRenderState
+          ParticleEngine RespawnAnchorBlock BlockEntityRenderDispatcher ScreenEffectRenderer Gui BossHealthOverlay ItemStack
+          SpriteContents NativeImage Options OptionInstance GraphicsPreset CloudStatus RenderTypes RenderType WeatherEffectRenderer
+          SkyRenderer CloudRenderer CardinalLighting ModelBlockRenderer Camera GameRenderer Identifier ThrownExperienceBottle
+          ExperienceOrb LevelEventHandler ModelLayers EntityModelSet OverlayTexture EndCrystal LevelRenderState
+          ShadowFeatureRenderer BlockAndTintGetter"
+          for n in $names; do
+            for c in $(grep -E "(^|/)$n\.class$" classes.txt | grep '^net/minecraft\|^com/mojang'); do
+              javap -p -s -cp "$CP" "${c%.class}" >> ../api.txt
+            done
+          done
+          wc -l ../api.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-api
+          path: api.txt
